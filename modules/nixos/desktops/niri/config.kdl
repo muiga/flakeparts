@@ -5,7 +5,7 @@
 // https://yalter.github.io/niri/Configuration:-Input
 
 // spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP=niri"
-spawn-at-startup "noctalia-shell"
+spawn-at-startup "noctalia"
 prefer-no-csd
 
 // Environment variables specific to Niri session
@@ -135,7 +135,7 @@ hotkey-overlay {
 }
 
 switch-events {
-  lid-close { spawn "noctalia-shell" "ipc" "call" "lockScreen" "lock"; }
+  lid-close { spawn "noctalia" "msg" "session" "lock-and-suspend"; }
 }
 
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
@@ -183,7 +183,7 @@ window-rule {
 
 // Set the overview wallpaper on the backdrop.
 layer-rule {
-  match namespace="^noctalia-overview*"
+  match namespace="^noctalia-backdrop"
   place-within-backdrop true
 }
 
@@ -463,19 +463,18 @@ binds {
 
 
     // custom
-    Mod+B hotkey-overlay-title="Show Bluetooth Panel" { spawn "noctalia-shell" "ipc" "call" "bluetooth" "togglePanel"; }
-    Mod+Space hotkey-overlay-title="Show launcher" { spawn-sh "noctalia-shell ipc call launcher toggle";}
-    Mod+Alt+l hotkey-overlay-title="Lock Screen" { spawn-sh "noctalia-shell ipc call lockScreen lock";}
-    Mod+s hotkey-overlay-title="Show Settings" { spawn-sh "noctalia-shell ipc call settings toggle"; }
-    Mod+Alt+c hotkey-overlay-title="Show Clipboard" { spawn-sh "noctalia-shell ipc call launcher clipboard"; }
-    Mod+Alt+w hotkey-overlay-title="Warp connect or disconnect" {
+    Mod+B hotkey-overlay-title="Show Bluetooth Panel" { spawn-sh "noctalia msg panel-toggle control-center bluetooth"; }
+    Mod+Space hotkey-overlay-title="Show launcher" { spawn-sh "noctalia msg panel-toggle launcher";}
+    Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn-sh "noctalia msg session lock";}
+    Mod+s hotkey-overlay-title="Show Settings" { spawn-sh "noctalia msg settings-toggle"; }
+    Mod+Ctrl+V hotkey-overlay-title="Show Clipboard" { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+Alt+W hotkey-overlay-title="Warp connect or disconnect" {
         spawn-sh "if warp-cli status | grep -q 'Connected'; then warp-cli disconnect; else warp-cli connect; fi";
     }
     Mod+Shift+B hotkey-overlay-title="Show Firefox private" { spawn "firefox" "--private-window"; }
-    Mod+Ctrl+V hotkey-overlay-title="Toggle Clipboard" { spawn "noctalia-shell" "ipc" "call" "launcher" "clipboard"; }
     Mod+D hotkey-overlay-title="Toggle Zed" { spawn "zeditor"; }
     Mod+Z hotkey-overlay-title="Toggle Zen" { spawn "zen-beta"; }
     Mod+Shift+Z hotkey-overlay-title="Toggle Zen Private" { spawn "zen-beta" "--private-window"; }
-    Mod+E hotkey-overlay-title="Show Power Menu" { spawn "noctalia-shell" "ipc" "call" "sessionMenu" "toggle"; }
+    Mod+E hotkey-overlay-title="Show Power Menu" { spawn-sh "noctalia msg panel-toggle session"; }
 }
 include "./noctalia.kdl"

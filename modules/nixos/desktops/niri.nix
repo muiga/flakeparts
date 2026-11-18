@@ -13,18 +13,22 @@
 
       environment.systemPackages = with pkgs; [
         xwayland-satellite
-        noctalia-shell
+        noctalia
         brightnessctl
         gpu-screen-recorder
         cliphist
         wl-clipboard
         bibata-cursors
         astronaut
+        nautilus
       ];
 
       services.displayManager.sddm = {
         enable = true;
-        wayland.enable = true;
+        wayland = {
+          enable = true;
+          compositor = "kwin";
+        };
         package = pkgs.kdePackages.sddm;
         theme = "sddm-astronaut-theme";
         extraPackages = [
@@ -33,6 +37,13 @@
           pkgs.kdePackages.qtsvg
           pkgs.kdePackages.qtvirtualkeyboard
         ];
+        settings = {
+          Theme = {
+            CursorTheme = "Bibata-Modern-Classic";
+            CursorSize = 24;
+          };
+          General.GreeterEnvironment = "KWIN_FORCE_SW_CURSOR=1";
+        };
       };
 
       xdg.portal = {
