@@ -41,6 +41,8 @@ st = {
     "saved": 0,
     "expected": get(),
     "period": period(),
+    "prev": get(),  # brightness at the previous tick (pre-suspend level)
+    "offset": time.clock_gettime(time.CLOCK_BOOTTIME) - time.monotonic(),
 }
 
 
@@ -52,7 +54,21 @@ def on_activity() -> None:
             put(st["saved"])
 
 
+def wake() -> None:
+    """Resume from suspend or lid opened: bring back the previous level."""
+    st["last"] = time.monotonic()
+    if st["idle_off"]:
+        on_activity()  # restores the saved level if still off
+    elif get() == 0 and st["prev"] > 0:  # it was on before; manual off stays off
+        put(st["prev"])
+
+
 def tick() -> None:
+    # CLOCK_BOOTTIME counts suspend time, monotonic doesn't: a jump means we slept.
+    offset = time.clock_gettime(time.CLOCK_BOOTTIME) - time.monotonic()
+    if offset - st["offset"] > 2:
+        wake()
+    st["offset"] = offset
     cur = get()
     p = period()
     if st["idle_off"]:
@@ -72,12 +88,19 @@ def tick() -> None:
             st["idle_off"] = True
             put(0)
     st["period"] = p
+    st["prev"] = get()
 
 
 def wanted(d: evdev.InputDevice) -> bool:
     c = d.capabilities()
     keys = c.get(e.EV_KEY, [])
-    return e.KEY_A in keys or e.BTN_LEFT in keys or e.BTN_TOUCH in keys or e.EV_REL in c
+    return (
+        e.KEY_A in keys
+        or e.BTN_LEFT in keys
+        or e.BTN_TOUCH in keys
+        or e.EV_REL in c
+        or e.SW_LID in c.get(e.EV_SW, [])
+    )
 
 
 async def watch(dev: evdev.InputDevice) -> None:
@@ -85,6 +108,8 @@ async def watch(dev: evdev.InputDevice) -> None:
         async for ev in dev.async_read_loop():
             if ev.type in (e.EV_KEY, e.EV_REL, e.EV_ABS):
                 on_activity()
+            elif ev.type == e.EV_SW and ev.code == e.SW_LID and ev.value == 0:
+                wake()  # lid opened
     except OSError:
         pass  # unplugged
 
