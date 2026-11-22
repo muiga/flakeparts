@@ -34,6 +34,7 @@
         self.nixosModules.sddmWallpaper
         self.nixosModules.homeManager
         self.nixosModules.vite-plus
+        self.nixosModules.batteryThresholds
       ];
 
       networking.hostName = "thinkbook"; # Define your hostname.
