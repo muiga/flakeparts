@@ -54,6 +54,9 @@
         lm_sensors
         btop
         kdePackages.kruler
+        kdePackages.kasts
+        kdePackages.kio
+        kdePackages.kio-extras
         super-productivity
       ];
 

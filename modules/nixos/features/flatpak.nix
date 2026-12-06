@@ -16,10 +16,14 @@
         ];
 
         packages = [
-          {
-            appId = "com.stremio.Stremio";
-            origin = "flathub";
-          }
+          # {
+          #   appId = "com.stremio.Stremio";
+          #   origin = "flathub";
+          # }
+          # {
+          #   appId = "org.feichtmeier.Musicpod";
+          #   origin = "flathub";
+          # }
         ];
 
         uninstallUnmanaged = true;

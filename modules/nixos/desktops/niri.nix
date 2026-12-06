@@ -21,6 +21,8 @@
         bibata-cursors
         astronaut
         nautilus
+        gsettings-desktop-schemas
+        gtk3
       ];
 
       services.displayManager.sddm = {
@@ -65,6 +67,11 @@
         NIXOS_OZONE_WL = "1";
         XCURSOR_THEME = "Bibata-Modern-Classic";
         XCURSOR_SIZE = "18";
+        # Ensures GSettings schemas are in XDG_DATA_DIRS
+        XDG_DATA_DIRS = [
+          "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
+          "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
+        ];
       };
     };
 }
