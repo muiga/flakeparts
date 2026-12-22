@@ -5,6 +5,7 @@
     {
       environment.systemPackages = with pkgs; [
         ffmpegthumbnailer
+        ngrok
         openssl
         sbctl
         niv
@@ -58,6 +59,16 @@
         kdePackages.kio
         kdePackages.kio-extras
         super-productivity
+        postgresql
+        (pkgs.symlinkJoin {
+          name = "pcloud-wrapped";
+          paths = [ pcloud ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            wrapProgram $out/bin/pcloud \
+              --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [ pkgs.libglvnd ]}:/run/opengl-driver/lib
+          '';
+        })
       ];
 
     };

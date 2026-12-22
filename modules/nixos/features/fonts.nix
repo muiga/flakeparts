@@ -21,6 +21,8 @@
         noto-fonts-color-emoji
       ];
 
+      fonts.fontDir.enable = true;
+
       fonts.fontconfig.defaultFonts = {
         monospace = [
           "JetBrainsMono Nerd Font Mono"
